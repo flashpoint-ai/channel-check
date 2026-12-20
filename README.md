@@ -2,6 +2,14 @@
 
 **Live demo:** [channel-check-peach.vercel.app](https://channel-check-peach.vercel.app) (demo mode, made-up data, no spend)
 
+<!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
+**[Flashpoint MCP](https://docs.flashpoint.ai):** Run surveys and real or synthetic respondent panels from any AI agent, with pay-per-call USDC.
+
+```bash
+claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
+```
+<!-- tagline:end -->
+
 **Management tells investors what customers think. Customers can tell you themselves.** Enter a ticker. Channel Check reads the company's latest SEC filings, lists every claim management makes about customers (demand is strong, the price increase stuck, churn is improving), and checks each claim with the company's customers through the [Flashpoint MCP](https://docs.flashpoint.ai). You get a one-page quarterly update: what management said, what customers say, where they differ.
 
 **Useful on its own, for free:**
@@ -13,12 +21,6 @@
 It opens in **demo mode**: a made-up company, no keys, no wallet, no network calls, no spend. Deploy it and click through the whole flow in about a minute.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflashpoint-ai%2Fchannel-check&project-name=channel-check&repository-name=channel-check)
-
-**Add the Flashpoint MCP to Claude Code:**
-
-```bash
-claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
-```
 
 > The demo company, Fernway Fitness (ticker shown as DEMO), does not exist. Every filing, quote and number in demo mode is made up. Not investment advice.
 
