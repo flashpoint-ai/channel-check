@@ -8,6 +8,7 @@ import type { ChannelVerdict } from "@/lib/verdict";
 import { packToMarkdown } from "@/lib/edgar";
 import { buildNote } from "@/lib/note";
 import { PackBoard, Quarter, ClaimCard, Scoreboard, UpdateSheet, type Guess } from "./parts";
+import { Credits, FlashpointMark } from "./credits";
 
 type RunState = { pack?: DataPack; brief?: ClaimsBrief; conversationId?: string; surveyId?: string };
 type Config = { filingsMode: "mock" | "live"; claudeMode: "mock" | "live"; mode: "mock" | "live"; model: string; maxPerSession: number };
@@ -107,7 +108,7 @@ export default function Home() {
     const el = ref.current;
     if (!el) return;
     const offset = (barRef.current?.offsetHeight ?? 0) + 16;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: "smooth" });
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: "auto" });
   };
   const scrollTo = (ref: React.RefObject<HTMLElement | null>) => setTimeout(() => jump(ref), 80);
 
@@ -143,10 +144,7 @@ export default function Home() {
     <main className="board">
       <nav className="topbar" ref={barRef}>
         <div className="brand">
-          <span className="logo" aria-hidden>
-            <span className="logo-desk" />
-            <span className="logo-field" />
-          </span>
+          <FlashpointMark />
           Channel Check
         </div>
         <ol className="progress-nav" aria-label="Jump to a section">
@@ -387,6 +385,7 @@ export default function Home() {
         <footer>
           Filings from <a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">SEC EDGAR</a>, claims by{" "}
           <a href="https://platform.claude.com/docs">Claude</a>, customers on the <a href="https://docs.flashpoint.ai">Flashpoint MCP</a>. Not investment advice. Live mode never confirms a quote or recruits real people for you.
+          <Credits repo="channel-check" />
         </footer>
       </section>
     </main>
