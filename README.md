@@ -1,5 +1,7 @@
 # Channel Check
 
+**Live demo:** [channel-check-peach.vercel.app](https://channel-check-peach.vercel.app) (demo mode, made-up data, no spend)
+
 **Management tells investors what customers think. Customers can tell you themselves.** Enter a ticker. Channel Check reads the company's latest SEC filings, lists every claim management makes about customers (demand is strong, the price increase stuck, churn is improving), and checks each claim with the company's customers through the [Flashpoint MCP](https://docs.flashpoint.ai). You get a one-page quarterly update: what management said, what customers say, where they differ.
 
 **Useful on its own, for free:**
