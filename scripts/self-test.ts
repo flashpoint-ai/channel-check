@@ -12,6 +12,7 @@ import { htmlToMarkdown, cutSection, SECTIONS, capWords, countWords } from "../l
 import { pickFilings, quarterlyRevenue, packToMarkdown, exhibitsFromIndex } from "../lib/edgar";
 import { buildNote } from "../lib/note";
 import { extractJson } from "../lib/reply";
+import { checkPanelArgs } from "../lib/mock";
 
 let failures = 0;
 const check = (ok: boolean, msg: string) => {
@@ -115,6 +116,15 @@ try {
   threw = true;
 }
 check(threw, "survey design needs the pack and claims first");
+
+
+// Panel actions were renamed (create_and_run -> synth_create_and_run, Dec 2026).
+let oldNameRejected = false;
+try { checkPanelArgs({ action: "create_and_run", name: "x", num_respondents: 10, research_objective: "x" }); } catch { oldNameRejected = true; }
+check(oldNameRejected, "panel rejects the old create_and_run action name");
+let newNameOk = true;
+try { checkPanelArgs({ action: "synth_create_and_run", name: "x", num_respondents: 10, research_objective: "x", survey_id: "s" }); } catch { newNameOk = false; }
+check(newNameOk, "panel accepts synth_create_and_run");
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);
