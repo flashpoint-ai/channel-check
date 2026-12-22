@@ -4,9 +4,9 @@
 
 Enter a ticker. You get the filings cut down to the parts that matter, a list of what management says about customers with the exact quotes, and one neutral survey question for each claim worth checking.
 
-![Management's claims, each with its source quote, ready to check](docs/screenshot-claims.png)
+![Demo: enter a ticker, read the claims, make your call, see the scores](docs/demo.gif)
 
-*Demo screen. Fernway Fitness is a made-up company.*
+*Demo mode, with a made-up company and AI-generated answers.*
 
 **[Try the live demo](https://channel-check-peach.vercel.app)**, no keys or sign-up needed.
 
@@ -47,6 +47,8 @@ Would members say the same? A filing can't tell you that.
 | **1. Data pack** | Pulls the latest earnings release, 10-Q and 10-K, plus recent quarterly revenue | Free. Your name and email for the SEC |
 | **2. Claims list** | Finds what management says about demand, pricing, retention, engagement and competition. The app looks up every quote in the filing and flags any it can't find | A Claude API key |
 | **3. Customer check** | Turns the claims into one survey that never quotes management or names the stock, then gets you a quote to ask real customers | [Flashpoint](https://docs.flashpoint.ai), paid and optional |
+
+![Management's claims, each with its source quote, ready to check](docs/screenshot-claims.png)
 
 You also get a one-page update to download: what happened, what management said, and what to watch next quarter.
 
