@@ -11,6 +11,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 export const metadata: Metadata = {
   title: "Channel Check: what management said vs what customers say",
   description: "Enter a ticker. Build a free data pack from SEC filings, list management's customer claims, and check them with real customers.",
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

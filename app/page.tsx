@@ -8,7 +8,7 @@ import type { ChannelVerdict } from "@/lib/verdict";
 import { packToMarkdown } from "@/lib/edgar";
 import { buildNote } from "@/lib/note";
 import { PackBoard, Quarter, ClaimCard, Scoreboard, UpdateSheet, type Guess } from "./parts";
-import { Credits, FlashpointMark } from "./credits";
+import { Credits, FlashpointMark, StarLink } from "./credits";
 
 type RunState = { pack?: DataPack; brief?: ClaimsBrief; conversationId?: string; surveyId?: string };
 type Config = { filingsMode: "mock" | "live"; claudeMode: "mock" | "live"; mode: "mock" | "live"; model: string; maxPerSession: number };
@@ -342,6 +342,7 @@ export default function Home() {
               )}
             </div>
           )}
+          {verdict && <StarLink repo="channel-check" />}
         </section>
       )}
 
