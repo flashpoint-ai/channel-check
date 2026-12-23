@@ -10,8 +10,14 @@ export type ClaudeResult = { text: string; inputTokens: number; outputTokens: nu
 
 const env = (k: string, fallback = "") => process.env[k]?.trim() || fallback;
 
+/**
+ * CLAUDE_MODE wins if you set it. If you don't, a pasted key turns Claude on when the
+ * app runs on your computer. A Vercel URL is public, so there you opt in with CLAUDE_MODE=live.
+ */
 export function getClaudeMode(): "mock" | "live" {
-  return env("CLAUDE_MODE", "mock") === "live" ? "live" : "mock";
+  const mode = env("CLAUDE_MODE");
+  if (mode) return mode === "live" ? "live" : "mock";
+  return env("ANTHROPIC_API_KEY") && !process.env.VERCEL ? "live" : "mock";
 }
 
 export const CLAUDE_MODEL = () => env("CLAUDE_MODEL", "claude-opus-5-5");
@@ -26,8 +32,10 @@ export async function askClaude(opts: {
   prompt: string;
   /** For the demo reader: which demo filing it is reading. */
   docId?: string;
+  /** The made-up demo company always gets canned answers, so it never uses your key. */
+  demo?: boolean;
 }): Promise<ClaudeResult> {
-  if (getClaudeMode() === "mock") {
+  if (opts.demo || getClaudeMode() === "mock") {
     await new Promise((r) => setTimeout(r, Number(process.env.MOCK_DELAY_MS ?? 900)));
     return { text: opts.kind === "reader" ? mockCandidates(opts.docId ?? "d1") : mockBrief(), inputTokens: 0, outputTokens: 0, mode: "mock" };
   }

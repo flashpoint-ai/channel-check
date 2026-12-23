@@ -10,13 +10,13 @@ Run everything from this repo's root with the `npm run check` command. It prints
 ## Steps
 
 1. **Data pack (free).** `npm run check -- <TICKER> --pack-only`
-   Reads the latest 10-K, newer 10-Q and earnings release from SEC EDGAR and saves `runs/<TICKER>-...-pack.md`. Needs `FILINGS_MODE=live` and `SEC_USER_AGENT` ("Name email").
+   Reads the latest 10-K, newer 10-Q and earnings release from SEC EDGAR and saves `runs/<TICKER>-...-pack.md`. Needs `SEC_USER_AGENT` ("Name email").
 2. **Claims (Claude key).** `npm run check -- <TICKER>`
-   Adds the claims list and saves `runs/<TICKER>-...-update.md`, the one-page quarterly update. Needs `CLAUDE_MODE=live` and `ANTHROPIC_API_KEY`.
+   Adds the claims list and saves `runs/<TICKER>-...-update.md`, the one-page quarterly update. Needs `ANTHROPIC_API_KEY`.
 3. **Customer check (paid).** `npm run check -- <TICKER> --field [--audience "who to ask"]`
    Drafts one neutral survey, runs it with synthetic customers on Flashpoint, and scores each claim. About 2.10 USDC. Needs `FLASHPOINT_MODE=live` and `WALLET_PRIVATE_KEY`. **Ask the user before running this step**, and say what it costs.
 
-Load env vars with `node --env-file=.env.local node_modules/.bin/tsx scripts/check.ts <TICKER>` if they are in `.env.local`.
+The commands read `.env.local`. Copy `.env.example` to make one.
 
 ## Reading the result
 

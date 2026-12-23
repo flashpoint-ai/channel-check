@@ -8,6 +8,7 @@ import type { ChannelVerdict } from "@/lib/verdict";
 import { packToMarkdown } from "@/lib/edgar";
 import { buildNote } from "@/lib/note";
 import { PackBoard, Quarter, ClaimCard, Scoreboard, UpdateSheet, type Guess } from "./parts";
+import { Handoff } from "./handoff";
 import { Credits, FlashpointMark, StarLink } from "./credits";
 
 type RunState = { pack?: DataPack; brief?: ClaimsBrief; conversationId?: string; surveyId?: string };
@@ -96,7 +97,7 @@ export default function Home() {
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       // A missing Claude key after a live pack is a stopping point, not a failure.
-      if (step === "claims" && /CLAUDE_MODE=live/.test(msg)) setNotice(msg);
+      if (step === "claims" && /ANTHROPIC_API_KEY/.test(msg)) setNotice(msg);
       else setError(msg);
       return null;
     } finally {
@@ -127,7 +128,8 @@ export default function Home() {
     scrollTo(fieldRef);
     for (const s of FIELD_STEPS) {
       const next = await run(s.id, cur);
-      if (!next) return;
+      // No conversation means the app handed over the survey prompt instead of running it.
+      if (!next?.conversationId) return;
       cur = next;
     }
     scrollTo(fieldRef);
@@ -225,7 +227,7 @@ export default function Home() {
           </div>
         )}
         {config?.filingsMode !== "live" && ticker.trim() && ticker !== "DEMO" && (
-          <p className="note">Demo mode always shows Fernway Fitness, a made-up company. Set FILINGS_MODE=live to read {ticker}&apos;s real filings. It&apos;s free.</p>
+          <p className="note">Demo mode always shows Fernway Fitness, a made-up company. To read {ticker}&apos;s real filings, add <code>SEC_USER_AGENT</code> (your name and email) to <code>.env.local</code>. It&apos;s free.</p>
         )}
         {error && <p className="error">{error}</p>}
       </section>
@@ -317,11 +319,13 @@ export default function Home() {
                   </li>
                 ))}
               </ol>
+            ) : results.design?.handoff ? (
+              <Handoff prompt={results.design.handoff} />
             ) : (
               <div className="cta-band">
                 <p>
                   One survey of <b>{audience.trim() || brief.audience || "the company's customers"}</b> checks all {brief.claims.length} claims
-                  {config?.mode === "live" ? ", about 1.60 USDC on Flashpoint" : ". Demo mode, no spend"}.
+                  {config?.mode === "live" ? ", about 1.60 USDC on Flashpoint" : ". No spend"}.
                 </p>
                 <button className="go people" onClick={askCustomers} disabled={working}>
                   Ask customers

@@ -1,30 +1,30 @@
 # Channel Check
 
-**Management tells investors what customers think. Channel Check finds those claims in a company's SEC filings, so you can check them with real people.**
+**Check what management says about customers with the customers.**
 
-Enter a ticker. You get the filings cut down to the parts that matter, a list of what management says about customers with the exact quotes, and one neutral survey question for each claim worth checking.
+**[Try the live demo](https://channel-check-peach.vercel.app)** (made-up company, no keys, no spend)
+
+## The problem
+
+Management tells investors what customers think: demand is strong, nobody minded the price increase, people love the new plan. It's spread over hundreds of pages of filings, written by people with a reason to sound upbeat. Checking it means reading all of it, then finding customers to ask.
+
+## A better way
+
+You type a ticker. You get what management claims about customers, each with its exact quote, and one neutral question that would check it. Before the next earnings report, you know which claims customers back up and which they don't.
+
+## How Channel Check gets you there
+
+1. **Pull the filings.** The latest earnings release, 10-Q and 10-K from the SEC, cut down to the parts that matter. Free, no key.
+2. **List the claims.** Claude finds what management says about demand, pricing, retention and competition. The app looks up every quote in the filing and flags any it can't find.
+3. **Ask customers.** The app writes one survey that never quotes management or names the stock. AI personas take it first, as a dry run. Then you get a quote to ask real customers. You approve it before anything is spent on them.
 
 ![Demo: enter a ticker, read the claims, make your call, see the scores](docs/demo.gif)
 
 *Demo mode, with a made-up company and AI-generated answers.*
 
-**[Try the live demo](https://channel-check-peach.vercel.app)**, no keys or sign-up needed.
+## Example output
 
-## Try it on a real company, free
-
-You need Node.js 20 or newer. No API key.
-
-```bash
-git clone https://github.com/flashpoint-ai/channel-check
-cd channel-check && npm install
-
-FILINGS_MODE=live SEC_USER_AGENT="Your Name you@example.com" \
-  npm run check -- NFLX --pack-only
-```
-
-The SEC asks for [a name and contact email](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data) on automated requests, so put yours in.
-
-It saves one Markdown file in `runs/`, ready for Claude or any other model. On December 22, 2026, that command returned:
+**Real filings, from a real run.** On December 22, 2026, `npm run check -- NFLX --pack-only` cut three Netflix filings down to one Markdown file:
 
 | Filing | Kept | Original words | Words kept |
 | --- | --- | --- | --- |
@@ -40,41 +40,43 @@ Near the top of that earnings release is the kind of claim this app looks for:
 
 Would members say the same? A filing can't tell you that.
 
-## What you get
-
-| Part | What it does | What you need |
-| --- | --- | --- |
-| **1. Data pack** | Pulls the latest earnings release, 10-Q and 10-K, plus recent quarterly revenue | Free. Your name and email for the SEC |
-| **2. Claims list** | Finds what management says about demand, pricing, retention, engagement and competition. The app looks up every quote in the filing and flags any it can't find | A Claude API key |
-| **3. Customer check** | Turns the claims into one survey that never quotes management or names the stock, then gets you a quote to ask real customers | [Flashpoint](https://docs.flashpoint.ai), paid and optional |
-
-![Management's claims, each with its source quote, ready to check](docs/screenshot-claims.png)
-
-You also get a one-page update to download: what happened, what management said, and what to watch next quarter.
-
-## Check the claims with real people
-
-A model can tell you what management said. It can't tell you whether customers agree. [Flashpoint](https://flashpoint.ai) is the verification layer for that step: it checks a claim, an assumption or an AI answer against real humans.
-
-1. **Set the bar first.** Each claim gets a pass mark before anyone answers, so a weak result can't be rounded up.
-2. **Test the survey.** AI personas take it first. This is a dry run to catch bad questions, and its scores are not evidence about real customers.
-3. **Ask real customers.** The app gets a price for the same survey with real people. It never confirms the price or recruits anyone. You approve that yourself in Flashpoint.
+**The customer check, with made-up answers.** This is the demo. The company is fictional and no real customers were asked.
 
 ![Demo scores for each claim against its bar](docs/screenshot-customers.png)
 
-*Demo screen with made-up answers. The scores shown in the app come from the AI dry run and are labeled synthetic.*
+## Next steps
 
-The full check costs about 2.10 USDC in Flashpoint calls. Real customers cost extra, at the price you are quoted.
+### What works now, and what needs a key
 
-## Use it from Claude Code
+| | What you get | What you need |
+| --- | --- | --- |
+| **Now** | A demo with a made-up company, and real SEC filings for any US ticker | Nothing for the demo. Your name and email for real filings, because the SEC asks for them |
+| **Paste one key** | The claims management makes about customers, each quote checked against the filing, and a survey ready to run | A [Claude API key](https://platform.claude.com) |
+| **Ask people** | What customers say about each claim | A [Flashpoint](https://docs.flashpoint.ai) wallet with a little USDC, and `FLASHPOINT_MODE=live`. About 2.10 USDC a run. Real customers cost extra, at a price you approve first |
 
-Open this repo in Claude Code after copying in the included skill:
+A pasted key works on your own computer. On a public URL like Vercel you turn it on yourself, because anyone with the link could use it.
+
+### Try it on a real company, free
+
+You need Node.js 20 or newer. No API key.
 
 ```bash
-mkdir -p .claude/skills && cp -r skills/channel-check .claude/skills/
+git clone https://github.com/flashpoint-ai/channel-check
+cd channel-check && npm install
+
+SEC_USER_AGENT="Your Name you@example.com" \
+  npm run check -- NFLX --pack-only
 ```
 
-Then ask: "Run a channel check on CMG." Claude builds the pack, lists the claims, and asks before it spends anything.
+The SEC asks for [a name and contact email](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data) on automated requests, so put yours in.
+
+It saves one Markdown file in `runs/`, ready for Claude or any other model.
+
+To get the claims too, copy `.env.example` to `.env.local`, fill in `SEC_USER_AGENT` and `ANTHROPIC_API_KEY`, and run `npm run check -- NFLX`. The app (`npm run dev`) reads the same file.
+
+### Ask real people
+
+The full check costs about 2.10 USDC in Flashpoint calls. Real customers cost extra, at a price you approve first. See [how the check works](#check-the-claims-with-real-people).
 
 <!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
 **[Flashpoint MCP](https://docs.flashpoint.ai):** Survey real people from any AI agent, and pay per call in USDC.
@@ -84,7 +86,7 @@ claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
 ```
 <!-- tagline:end -->
 
-## Deploy your own
+### Deploy your own
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflashpoint-ai%2Fchannel-check&project-name=channel-check&repository-name=channel-check)
 
@@ -110,11 +112,7 @@ npm run check -- NFLX --field --audience "US adults who pay for Netflix"
                                       # adds the survey and AI dry run (paid)
 ```
 
-`npm run check` prints JSON, so your own agent can call it. It doesn't read `.env.local`. To use that file, run:
-
-```bash
-node --env-file=.env.local node_modules/.bin/tsx scripts/check.ts NFLX
-```
+`npm run check` prints JSON, so your own agent can call it. The commands and the app both read `.env.local`.
 
 A deployed app also returns the data pack at `/api/pack?ticker=NFLX`. Add `&format=md` for Markdown.
 
@@ -149,6 +147,42 @@ These are the public wallet prices in [llms.txt](https://flashpoint.ai/llms.txt)
 Every prompt is shown under **For developers** at the bottom of the app.
 
 </details>
+
+---
+
+## What you get
+
+| Part | What it does | What you need |
+| --- | --- | --- |
+| **1. Data pack** | Pulls the latest earnings release, 10-Q and 10-K, plus recent quarterly revenue | Free. Your name and email for the SEC |
+| **2. Claims list** | Finds what management says about demand, pricing, retention, engagement and competition. The app looks up every quote in the filing and flags any it can't find | A Claude API key |
+| **3. Customer check** | Turns the claims into one survey that never quotes management or names the stock, then gets you a quote to ask real customers | [Flashpoint](https://docs.flashpoint.ai), paid and optional |
+
+![Management's claims, each with its source quote, ready to check](docs/screenshot-claims.png)
+
+You also get a one-page update to download: what happened, what management said, and what to watch next quarter.
+
+## Check the claims with real people
+
+A model can tell you what management said. It can't tell you whether customers agree. [Flashpoint](https://flashpoint.ai) is the verification layer for that step: it checks a claim, an assumption or an AI answer against real humans.
+
+1. **Set the bar first.** Each claim gets a pass mark before anyone answers, so a weak result can't be rounded up.
+2. **Test the survey.** AI personas take it first. This is a dry run to catch bad questions, and its scores are not evidence about real customers.
+3. **Ask real customers.** The app gets a price for the same survey with real people. It never confirms the price or recruits anyone. You approve that yourself in Flashpoint.
+
+The scores shown in the app come from the AI dry run and are labeled synthetic.
+
+The full check costs about 2.10 USDC in Flashpoint calls. Real customers cost extra, at the price you are quoted.
+
+## Use it from Claude Code
+
+Open this repo in Claude Code after copying in the included skill:
+
+```bash
+mkdir -p .claude/skills && cp -r skills/channel-check .claude/skills/
+```
+
+Then ask: "Run a channel check on CMG." Claude builds the pack, lists the claims, and asks before it spends anything.
 
 ## Limits
 

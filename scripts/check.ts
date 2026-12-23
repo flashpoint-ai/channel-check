@@ -5,8 +5,7 @@
 //   npm run check -- NFLX --field         # also runs the customer survey (paid, Flashpoint live mode)
 //   npm run check -- NFLX --audience "US adults who pay for Netflix"
 //
-// Modes come from your environment (.env.local is not read here; use
-// `node --env-file=.env.local node_modules/.bin/tsx scripts/check.ts NFLX` or export them).
+// Keys and settings come from .env.local or your shell. Your shell wins if both set the same one.
 // It never asks for a real-customer quote.
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -14,6 +13,12 @@ import { runStep, type CheckInput, type Step } from "../lib/check";
 import { packToMarkdown } from "../lib/edgar";
 import { buildNote } from "../lib/note";
 import type { ChannelVerdict } from "../lib/verdict";
+
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  /* no .env.local; use the shell */
+}
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(`--${name}`);
@@ -45,6 +50,10 @@ for (const step of steps) {
   spent += r.costUsdc;
   record.push({ step, mode: r.mode, usdc: r.costUsdc, text: r.text });
   process.stderr.write(`done (${r.mode}${r.costUsdc ? `, ${r.costUsdc.toFixed(2)} USDC` : ""})\n`);
+  if (r.handoff) {
+    process.stderr.write(`\nFlashpoint isn't connected, so no answers were made up. Paste this into an agent with the Flashpoint MCP to ask real people:\n\n${r.handoff}\n`);
+    break;
+  }
   // Don't pay for a results read if the panel never ran.
   if (step === "synthetic" && r.mode === "live" && /\b(error|needs|missing|invalid)\b/i.test(r.text)) {
     process.stderr.write(`\nThe synthetic panel did not run, so results were skipped. Flashpoint said:\n${r.text}\n`);

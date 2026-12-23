@@ -10,8 +10,13 @@ import type { DataPack, PackDoc, RevenuePoint } from "./types";
 
 const env = (k: string, fallback = "") => process.env[k]?.trim() || fallback;
 
+const hasContact = () => /\S+@\S+\.\S+/.test(env("SEC_USER_AGENT"));
+
+/** FILINGS_MODE wins if you set it. If you don't, your SEC contact line turns real filings on. They're free. */
 export function getFilingsMode(): "mock" | "live" {
-  return env("FILINGS_MODE", "mock") === "live" ? "live" : "mock";
+  const mode = env("FILINGS_MODE");
+  if (mode) return mode === "live" ? "live" : "mock";
+  return hasContact() ? "live" : "mock";
 }
 
 type Recent = {
@@ -26,7 +31,7 @@ type Recent = {
 let lastCall = 0;
 async function sec(url: string): Promise<Response> {
   const ua = env("SEC_USER_AGENT");
-  if (!/\S+@\S+\.\S+/.test(ua)) {
+  if (!hasContact()) {
     throw new Error('FILINGS_MODE=live needs SEC_USER_AGENT with a name and contact email, like "Jane Doe jane@example.com". SEC requires it.');
   }
   // Stay well under SEC's 10 requests a second.
@@ -168,6 +173,10 @@ export async function buildPack(tickerIn: string): Promise<DataPack> {
   const ticker = tickerIn.trim().toUpperCase();
   if (!ticker) throw new Error("Enter a ticker first.");
   if (getFilingsMode() === "mock") {
+    // A Claude key but no SEC contact: say what's missing instead of answering with the made-up company.
+    if (ticker !== "DEMO" && !env("FILINGS_MODE") && env("ANTHROPIC_API_KEY") && !process.env.VERCEL) {
+      throw new Error(`To read ${ticker}'s filings, add SEC_USER_AGENT="Your Name you@yourcompany.com" to .env.local and restart. It's free. The SEC asks for a name and email on every request.`);
+    }
     await new Promise((r) => setTimeout(r, Number(process.env.MOCK_DELAY_MS ?? 900)));
     return mockPack();
   }

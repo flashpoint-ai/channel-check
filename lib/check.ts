@@ -13,7 +13,8 @@
 // Flashpoint live cost (public wallet prices): 0.50 + up to 0.60 + 0.50 + 0.50,
 // about 2.10 USDC, before any real-panel spend.
 
-import { getClient, type ToolResult } from "./flashpoint";
+import { getClient, getMode, type ToolResult } from "./flashpoint";
+import { handoffPrompt } from "./handoff";
 import { buildPack, getFilingsMode } from "./edgar";
 import { askClaude, getClaudeMode } from "./claude";
 import { READER_SYSTEM, LEAD_SYSTEM, readerPrompt, leadPrompt, parseCandidates, parseBrief, type Candidate } from "./claims";
@@ -44,6 +45,8 @@ export type StepResult = Omit<ToolResult, "data"> & {
   pack?: DataPack;
   claims?: ClaimsBrief;
   verdict?: ChannelVerdict;
+  /** Set instead of made-up answers when the research is real and Flashpoint isn't connected. */
+  handoff?: string;
   /** Claude step only. */
   usage?: { calls: number; inputTokens: number; outputTokens: number };
 };
@@ -109,13 +112,13 @@ export function buildPrompt(step: Exclude<Step, "pack" | "claims">, input: Check
 async function findClaims(input: CheckInput): Promise<StepResult> {
   const pack = input.pack!;
   if (pack.source !== "demo" && getClaudeMode() === "mock") {
-    throw new Error("The data pack is ready (download it above). To list management's claims from real filings, set CLAUDE_MODE=live and ANTHROPIC_API_KEY.");
+    throw new Error("The data pack is ready (download it above). To list management's claims from real filings, add ANTHROPIC_API_KEY to .env.local and restart. On Vercel, also set CLAUDE_MODE=live.");
   }
   // One reader per filing, in parallel. Each sees only its own filing, so no single context fills up.
   const reads = await Promise.all(
     pack.docs.map(async (d) => {
       const prompt = readerPrompt(pack, d);
-      const r = await askClaude({ kind: "reader", system: READER_SYSTEM, prompt, docId: d.id });
+      const r = await askClaude({ kind: "reader", system: READER_SYSTEM, prompt, docId: d.id, demo: pack.source === "demo" });
       return { d, r, items: parseCandidates(r.text) ?? ([] as Candidate[]) };
     }),
   );
@@ -123,7 +126,7 @@ async function findClaims(input: CheckInput): Promise<StepResult> {
   if (!candidates.some((c) => c.items.length)) throw new Error("Claude found no statements about customers in these filings.");
 
   const prompt = leadPrompt(pack, candidates);
-  const lead = await askClaude({ kind: "lead", system: LEAD_SYSTEM, prompt });
+  const lead = await askClaude({ kind: "lead", system: LEAD_SYSTEM, prompt, demo: pack.source === "demo" });
   const claims = parseBrief(lead.text, pack);
   if (!claims) throw new Error("Claude's reply had no claims JSON. Try again.");
 
@@ -159,6 +162,11 @@ export async function runStep(step: Step, input: CheckInput): Promise<StepResult
     };
   }
   if (step === "claims") return findClaims(input);
+
+  if (input.pack!.source !== "demo" && getMode() === "mock") {
+    const prompt = buildPrompt("design", input);
+    return { text: "Survey prompt ready. Nothing was sent.", costUsdc: 0, step, tool: TOOL_FOR[step], brief: prompt, mode: "mock", handoff: handoffPrompt(prompt) };
+  }
 
   const client = await getClient();
   const tool = TOOL_FOR[step];

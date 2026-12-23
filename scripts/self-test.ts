@@ -6,6 +6,7 @@ process.env.FLASHPOINT_MODE = "mock";
 process.env.MOCK_DELAY_MS = "0";
 
 import { runStep, STEPS, buildPrompt, type CheckInput } from "../lib/check";
+import { getClaudeMode } from "../lib/claude";
 import { extractVerdict, decideVerdict, type ChannelVerdict } from "../lib/verdict";
 import { parseBrief, quoteInDoc } from "../lib/claims";
 import { htmlToMarkdown, cutSection, SECTIONS, capWords, countWords } from "../lib/html-md";
@@ -125,6 +126,27 @@ check(oldNameRejected, "panel rejects the old create_and_run action name");
 let newNameOk = true;
 try { checkPanelArgs({ action: "synth_create_and_run", name: "x", num_respondents: 10, research_objective: "x", survey_id: "s" }); } catch { newNameOk = false; }
 check(newNameOk, "panel accepts synth_create_and_run");
+
+// A pasted key turns the live step on locally, but not on a public Vercel URL.
+const saved = { ...process.env };
+const mode = (e: Record<string, string>) => {
+  for (const k of ["CLAUDE_MODE", "ANTHROPIC_API_KEY", "VERCEL"]) delete process.env[k];
+  Object.assign(process.env, e);
+  return getClaudeMode();
+};
+check(mode({}) === "mock", "no key: demo");
+check(mode({ ANTHROPIC_API_KEY: "k" }) === "live", "a pasted key is enough on your computer");
+check(mode({ ANTHROPIC_API_KEY: "k", VERCEL: "1" }) === "mock", "on Vercel a key alone stays in demo");
+check(mode({ ANTHROPIC_API_KEY: "k", VERCEL: "1", CLAUDE_MODE: "live" }) === "live", "on Vercel CLAUDE_MODE=live opts in");
+check(mode({ ANTHROPIC_API_KEY: "k", CLAUDE_MODE: "mock" }) === "mock", "CLAUDE_MODE=mock keeps the demo");
+for (const k of ["CLAUDE_MODE", "ANTHROPIC_API_KEY", "VERCEL"]) delete process.env[k];
+Object.assign(process.env, saved);
+
+// Real research and no Flashpoint wallet: hand back the survey prompt, never made-up answers.
+for (const step of ["design", "synthetic", "results", "real"] as const) {
+  const h = await runStep(step, { ...input, pack: { ...input.pack!, source: "sec" as never } });
+  check(!!h.handoff && !h.verdict && h.costUsdc === 0, `${step}: survey prompt instead of made-up answers`);
+}
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);
